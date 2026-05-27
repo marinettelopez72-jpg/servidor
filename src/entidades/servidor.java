@@ -1,8 +1,6 @@
 package entidades;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -16,6 +14,8 @@ public class servidor {
 
             System.out.println("Servidor iniciado...");
 
+            controller c = new controller();
+
             while (true) {
 
                 Socket cliente = server.accept();
@@ -28,19 +28,20 @@ public class servidor {
                         cliente.getOutputStream(), true
                 );
 
-                String mensaje = entrada.readLine();
+                String msg = entrada.readLine();
 
-                controller c = new controller();
+                if (msg.startsWith("BUSCAR")) {
 
-                String respuesta = c.registrar(mensaje);
+                    int clave = Integer.parseInt(msg.split(",")[1]);
 
-                salida.println(respuesta);
+                    salida.println(c.buscarPorId(clave));
+                }
 
                 cliente.close();
             }
 
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         }
     }
 }

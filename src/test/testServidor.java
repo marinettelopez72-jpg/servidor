@@ -1,27 +1,25 @@
 package test;
 
-import entidades.controller;
+import java.sql.Connection;
+import java.sql.DriverManager;
 
 public class testServidor {
 
     public static void main(String[] args) {
 
-        controller c = new controller();
+        try {
+            Connection con = DriverManager.getConnection(
+                    "jdbc:postgresql://172.31.118.11:5432/empresa",
+                    "usuario",
+                    "user12345"
+            );
 
-        System.out.println(
-                c.registrar("Juan -> INGRESO")
-        );
+            System.out.println("Conectado a la base de datos");
 
-        System.out.println(
-                c.registrar("Juan -> SALIDA_ALMUERZO")
-        );
+            con.close();
 
-        System.out.println(
-                c.registrar("Juan -> ENTRADA_ALMUERZO")
-        );
-
-        System.out.println(
-                c.registrar("Juan -> SALIDA")
-        );
+        } catch (Exception e) {
+            System.out.println("Error de conexión: " + e.getMessage());
+        }
     }
 }

@@ -1,26 +1,44 @@
 package entidades;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.sql.*;
 
 public class controller {
 
-    public String registrar(String mensaje) {
+    private Connection conectar() throws Exception {
+        return DriverManager.getConnection(
+                "jdbc:postgresql://172.31.118.11:5432/empresa",
+                "usuario",
+                "user12345"
+        );
+    }
 
-        LocalDateTime ahora = LocalDateTime.now();
+    // ✔ BUSCAR POR ID (CLAVE)
+    public String buscarPorId(int clave) {
 
-        DateTimeFormatter formato =
-                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        try {
 
-        String hora = ahora.format(formato);
+            Connection con = conectar();
 
-        System.out.println("--------------------------------");
-        System.out.println("REGISTRO:");
-        System.out.println(mensaje);
-        System.out.println("HORA:");
-        System.out.println(hora);
-        System.out.println("--------------------------------");
+            String sql = "SELECT * FROM empleados WHERE clave = ?";
 
-        return "Registro guardado: " + hora;
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, clave);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                return "Clave: " + rs.getInt("clave") + "\n" +
+                        "Nombre: " + rs.getString("nombre") + "\n" +
+                        "Cargo: " + rs.getString("cargo") + "\n" +
+                        "Correo: " + rs.getString("correo") + "\n" +
+                        "Sueldo: " + rs.getDouble("sueldo");
+            }
+
+            return "No encontrado";
+
+        } catch (Exception e) {
+            return "Error: " + e.getMessage();
+        }
     }
 }
